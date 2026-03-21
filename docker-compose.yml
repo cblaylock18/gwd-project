@@ -1,0 +1,18 @@
+services: 
+  scraper:
+    build: ../bot-gwd-scraper
+    volumes:
+      - scraper-output:/app/output
+
+  api:
+    build: ../api-gwd
+    ports: 
+      - "8080:80"
+    volumes:
+      - scraper-output:/var/www/scraper-output
+      - ../api-gwd/src:/var/www/html
+    depends_on:
+      - scraper
+
+volumes:
+  scraper-output:
