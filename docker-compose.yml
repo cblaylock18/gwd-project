@@ -1,18 +1,46 @@
+x-db-env: &db-env
+  DB_HOST: db
+  DB_NAME: ${MYSQL_DATABASE}
+  DB_USER: ${MYSQL_USER}
+  DB_PASSWORD: ${MYSQL_PASSWORD}
+
 services: 
   scraper:
     build: ../bot-gwd-scraper
-    volumes:
-      - scraper-output:/app/output
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *db-env
 
   api:
     build: ../api-gwd
     ports: 
       - "8080:80"
     volumes:
-      - scraper-output:/var/www/scraper-output
       - ../api-gwd/src:/var/www/html
     depends_on:
-      - scraper
+      db:
+        condition: service_healthy
+    environment:
+      <<: *db-env
+
+  db:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  scraper-output:
+  db-data:

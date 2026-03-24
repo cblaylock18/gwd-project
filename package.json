@@ -1,0 +1,23 @@
+{
+  "name": "gwd-project",
+  "version": "1.0.0",
+  "description": "Local development environment for the Geeks Who Drink quiz app. Orchestrates all services via Docker Compose.",
+  "main": "index.js",
+  "scripts": {
+    "db:dump-prod": "mysqldump -h 127.0.0.1 -P 3308 -u chris -p --set-gtid-purged=OFF quizgame > /tmp/prod-dump.sql",
+    "db:restore-local": "mysql -h 127.0.0.1 -P 3307 -u chris -p quizgame < /tmp/prod-dump.sql",
+    "db:sync": "npm run db:dump-prod && npm run db:restore-local"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cblaylock18/gwd-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/cblaylock18/gwd-project/issues"
+  },
+  "homepage": "https://github.com/cblaylock18/gwd-project#readme"
+}
