@@ -19,11 +19,13 @@ services:
       - "8080:80"
     volumes:
       - ../api-gwd/src:/var/www/html
+      - ../api-gwd/vendor:/var/www/html/vendor
     depends_on:
       db:
         condition: service_healthy
     environment:
       <<: *db-env
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
 
   db:
     image: mysql:8.0
